@@ -1,0 +1,66 @@
+# Backend Go: 3 replika di belakang satu Service ClusterIP
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+    proyek: portal-krs
+spec:
+  replicas: 3
+  minReadySeconds: 5            # Pod baru dianggap siap setelah 5 detik sehat (rolling update lebih mudah diamati)
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1               # boleh ada 1 Pod tambahan selama update
+      maxUnavailable: 0         # tidak boleh ada Pod yang hilang selama update
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+        proyek: portal-krs
+    spec:
+      containers:
+        - name: backend
+          image: REGISTRY/portal-krs-backend:v1   # ganti REGISTRY, lihat modul bagian "Menyiapkan image"
+          ports:
+            - containerPort: 8080
+          env:
+            - name: REDIS_ADDR
+              value: "redis:6379"
+          resources:
+            requests:            # wajib ada agar HPA bisa menghitung persentase CPU
+              cpu: 100m
+              memory: 32Mi
+            limits:
+              cpu: 500m
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend            # dipanggil frontend sebagai http://backend:8080
+  labels:
+    proyek: portal-krs
+spec:
+  type: ClusterIP
+  selector:
+    app: backend
+  ports:
+    - port: 8080
+      targetPort: 8080

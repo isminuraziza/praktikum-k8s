@@ -1,0 +1,34 @@
+# Template konfigurasi nginx untuk Portal KRS Mini.
+# Image resmi nginx mengganti ${BACKEND_URL} dengan nilai environment variable saat container start.
+server {
+    listen 80;
+    root /usr/share/nginx/html;
+
+    # Cek kesehatan untuk probe Kubernetes
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 'ok';
+    }
+
+    # Menampilkan nama Pod frontend yang sedang melayani
+    location = /frontend-info {
+        default_type application/json;
+        add_header Cache-Control no-store;
+        return 200 '{"pod":"$hostname"}';
+    }
+
+    # Semua /api/... diteruskan ke Service backend (lewat DNS Kubernetes)
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 10s;
+    }
+
+    # Aplikasi Svelte (single page app)
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
