@@ -40,7 +40,7 @@ Browser hanya bisa menjangkau frontend (port 30080) dan Dashboard (port 10443). 
 
 ### Struktur folder proyek
 
-Semua kode ada di file `portal-krs.zip` yang dibagikan bersama modul ini.
+Semua kode ada di rilis GitHub berikut: [https://github.com/isminuraziza/praktikum-k8s/releases/tag/v0.0.1](https://github.com/isminuraziza/praktikum-k8s/releases/tag/v0.0.1). Pada VM, kode diunduh dengan `wget` (lihat bagian "Menyiapkan image dengan Docker").
 
 ```text
 portal-krs/
@@ -175,21 +175,18 @@ Kalau muncul angka CPU dan memori, metrics-server sudah bekerja.
 
 Kubernetes hanya menjalankan image, jadi kode Go dan Svelte dibungkus dulu dengan `docker build`. Kedua Dockerfile memakai *multi-stage build*: tahap pertama mengompilasi kode, tahap kedua hanya membawa hasil jadinya. Hasilnya, image backend hanya berisi satu file biner Go berukuran sekitar 6 MB.
 
-### Langkah 1 — Salin kode ke VM
+### Langkah 1 — Unduh kode ke VM
 
-Dari terminal laptop (PowerShell, Terminal macOS, atau Linux):
-
-```bash
-scp portal-krs.zip USER@IP-VM:~
-```
-
-Lalu di VM:
+Kode praktikum ada di halaman rilis [https://github.com/isminuraziza/praktikum-k8s/releases/tag/v0.0.1](https://github.com/isminuraziza/praktikum-k8s/releases/tag/v0.0.1). Di VM, unduh dengan `wget`:
 
 ```bash
-sudo apt install -y unzip
-unzip portal-krs.zip
+wget https://github.com/isminuraziza/praktikum-k8s/archive/refs/tags/v0.0.1.tar.gz
+tar xzf v0.0.1.tar.gz
+mv praktikum-k8s-0.0.1 portal-krs
 cd portal-krs
 ```
+
+Perintah `mv` mengganti nama folder hasil ekstrak menjadi `portal-krs`, supaya sesuai dengan perintah-perintah di modul ini.
 
 ### Langkah 2 — Uji cepat dengan Docker Compose (opsional)
 
@@ -233,8 +230,11 @@ sudo systemctl restart docker
 Simpan nama registry ke variabel supaya perintah berikutnya pendek:
 
 ```bash
-REG=localhost:32000
+export REG=localhost:32000
+echo $REG
 ```
+
+Perintah `echo` harus menampilkan `localhost:32000`. Variabel `REG` hanya hidup di terminal yang sedang dipakai. Jika SSH terputus atau membuka terminal baru, jalankan `export REG=localhost:32000` lagi. Kalau `$REG` kosong, Docker menolak dengan pesan `invalid reference format`.
 
 Build dan push **backend v1**:
 
@@ -484,7 +484,7 @@ Setelah Pod Redis baru `Running`, klik **Tambah kunjungan**. Total kunjungan kem
 Simpan nama registry ke variabel supaya perintahnya pendek (kalau terminalmu baru dibuka, variabel ini perlu dibuat ulang):
 
 ```bash
-REG=localhost:32000
+export REG=localhost:32000
 ```
 
 Jalankan update dan amati prosesnya:
@@ -802,7 +802,7 @@ Dikumpulkan: \[tanggal dan jam\] · Lewat: \[LMS / email\]
 
 ## Lampiran: kode utama
 
-Berikut file terpenting untuk dibahas di kelas. Semua file, termasuk `frontend/src/App.svelte`, `package-lock.json`, dan `README.md`, ada di `portal-krs.zip`.
+Berikut file terpenting untuk dibahas di kelas. Semua file, termasuk `frontend/src/App.svelte`, `package-lock.json`, dan `README.md`, ada di rilis GitHub di atas.
 
 ### backend/main.go
 
