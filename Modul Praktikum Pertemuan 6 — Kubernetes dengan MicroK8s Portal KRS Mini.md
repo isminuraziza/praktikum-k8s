@@ -34,7 +34,7 @@ Setelah praktikum, mahasiswa mampu:
 
 ### Arsitektur
 
-&#91;embedded content: Arsitektur Portal KRS Mini di MicroK8s · 3 Service, 6 Pod\]
+Skema lengkap (arsitektur, urutan request, dan tahapan beban k6) ada di [SKEMA.md](SKEMA.md).
 
 Browser hanya bisa menjangkau frontend (port 30080) dan Dashboard (port 10443). Backend dan Redis bertipe ClusterIP, jadi hanya bisa dipanggil dari dalam cluster lewat namanya.
 
